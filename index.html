@@ -79,6 +79,7 @@ const parse=k=>[k[0],k.slice(2).split(',').map(Number)];
 const calc=(o,x,y)=>o=='+'?x+y:o=='-'?x-y:o=='*'?x*y:x/y;
 const ansOf=(o,n)=>n.reduce((x,y)=>calc(o,x,y));
 const fmtQ=(o,n)=>n.join(' '+SYM[o]+' ');
+Object.keys(S.f).forEach(k=>{if(k[0]=='*'){const n=parse(k)[1];if(n.length==2&&n[0]>10&&n[1]>10)delete S.f[k]}});
 
 /* contas: chave = operação|números (ex.: +|12,7) */
 function pool(op,L){const r=[],k=(...n)=>r.push(op+'|'+n.join(','));
@@ -89,7 +90,7 @@ function pool(op,L){const r=[],k=(...n)=>r.push(op+'|'+n.join(','));
   else{b=rng(2,10);c=rng(2,10);a=rng(2,20)*b*c}
   s.add(op+'|'+[a,b,c])}return[...s]}
  if(op=='/'){for(let d=2;d<=(L==1?10:20);d++)for(let q=L==1?2:11;q<=(L==1?10:20);q++)k(d*q,d)}
- else{const A=L==1?[2,10]:[11,20];for(let a=A[0];a<=A[1];a++)for(let b=op=='*'?2:1;b<=a;b++)k(a,b)}
+ else{const A=L==1?[2,10]:[11,20];for(let a=A[0];a<=A[1];a++)for(let b=op=='*'?2:1;b<=(op=='*'&&L==2?10:a);b++)k(a,b)}
  return r}
 const isM=k=>S.f[k]&&S.f[k].run>=3;
 const hard=op=>Object.keys(S.f).filter(k=>(!op||k[0]==op)&&S.f[k].ok<S.f[k].tot&&S.f[k].run<3);
@@ -115,7 +116,7 @@ function draw(o,n){let t=n[0],out=[];for(let i=1;i<n.length;i++){const r=calc(o,
 const list=h=>h.length?h.slice(0,60).map(k=>{const f=S.f[k],[o,n]=parse(k);return`<div class="row"><b>${fmtQ(o,n)}</b><span>${f.ok} de ${f.tot} certas · ${f.run}/3 seguidas</span></div>`}).join(''):'<div class="card empty" style="margin-top:12px">Nenhuma conta para revisar por enquanto. 🎉</div>';
 function page(op){const O=OPS[op],h=hard(op);
  return`<div class="acts">${[1,2,3].map(L=>{const P=L<3?pool(op,L):[],d=L<3?P.filter(isM).length+' de '+P.length+' dominadas':'30 sorteadas por treino';
-  return`<button class="act ${O.c}" data-a="play" data-v="${op}|${L}"><div><b>Nível ${L}</b><span class="sub">${['','Contas de 2 a 10','Contas de 11 a 20','Três números de 1 a 20'][L]} · ${d}</span></div><span class="go">→</span></button>`}).join('')}</div>
+  return`<button class="act ${O.c}" data-a="play" data-v="${op}|${L}"><div><b>Nível ${L}</b><span class="sub">${['','Contas de 2 a 10',op=='*'?'Tabuada do 11 ao 20 × 2 ao 10':'Contas de 11 a 20','Três números de 1 a 20'][L]} · ${d}</span></div><span class="go">→</span></button>`}).join('')}</div>
  <section class="card c-l" style="margin-top:16px"><h2>Revisão de ${O.n}</h2><p style="margin:6px 0 14px;font-size:14px;opacity:.75">${h.length} ${h.length==1?'conta errada':'contas erradas'}. Saem daqui quando você acerta 3 vezes seguidas.</p><button class="btn" data-a="play" data-v="${op}|r" ${h.length?'':'disabled'}>Treinar revisão</button></section>${list(h)}`}
 function rev(){const h=hard();
  return`<section class="card c-l"><h2>${h.length} ${h.length==1?'conta para revisar':'contas para revisar'}</h2><p style="margin:6px 0 14px;font-size:14px;opacity:.75">Todas as operações juntas.</p><button class="btn" data-a="play" data-v="all|r" ${h.length?'':'disabled'}>Treinar tudo</button></section>${list(h)}`}
